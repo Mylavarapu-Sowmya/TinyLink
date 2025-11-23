@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Link {
+  id            String       @id @default(uuid())
+  code          String       @unique
+  targetUrl     String
+  totalClicks   Int          @default(0)
+  lastClickedAt DateTime?
+  createdAt     DateTime     @default(now())
+  expiresAt     DateTime?
+  maxClicks     Int?
+  passwordHash  String?
+
+  clickEvents   ClickEvent[]
+}
+
+model ClickEvent {
+  id        String   @id @default(uuid())
+  linkId    String
+  link      Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
